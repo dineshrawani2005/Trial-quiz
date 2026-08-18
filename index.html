@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KBC Computer Science & GK Quiz</title>
+<style>
+:root{
+  --bg:#050b2c; --panel:#0d1747; --panel2:#111f5e; --gold:#ffd54a;
+  --gold2:#ff9f1c; --text:#f7f9ff; --muted:#aeb9df; --green:#21d07a;
+  --red:#ff4d67; --blue:#36a8ff;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; min-height:100vh; font-family:Arial,Helvetica,sans-serif;
+  color:var(--text); background:
+  radial-gradient(circle at 50% 15%,#182d7c 0,#0a1450 28%,#050b2c 65%);
+}
+.app{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
+.game{width:min(1100px,100%);background:rgba(5,11,44,.92);border:2px solid #263b91;
+  border-radius:24px;box-shadow:0 25px 70px #0009;overflow:hidden}
+.header{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;
+  border-bottom:1px solid #263b91;background:#070f39}
+.logo{width:62px;height:62px;border:4px solid var(--gold);border-radius:50%;
+  display:grid;place-items:center;font-weight:900;color:var(--gold);font-size:23px;
+  box-shadow:0 0 25px #ffd54a55}
+.title{font-size:clamp(18px,3vw,28px);font-weight:800;text-align:center}
+.money{font-size:18px;color:var(--gold);font-weight:800}
+.content{padding:20px}
+.progress-wrap{margin-bottom:18px}
+.progress-top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:7px}
+.progress{height:9px;background:#202b61;border-radius:20px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--gold));
+  width:5%;transition:.45s}
+.layout{display:block}
+.main{min-width:0}
+.question-card{background:linear-gradient(145deg,#101d59,#0b1540);border:1px solid #314797;
+  border-radius:18px;padding:24px;min-height:230px;display:flex;flex-direction:column;justify-content:center}
+.qno{color:var(--gold);font-weight:800;margin-bottom:10px}
+.question{font-size:clamp(20px,3vw,31px);line-height:1.3;font-weight:700}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:15px}
+.option{border:1px solid #4761ae;background:#101c52;color:white;padding:15px 18px;
+  border-radius:12px;text-align:left;font-size:16px;cursor:pointer;transition:.2s}
+.option:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold);background:#172766}
+.option .letter{color:var(--gold);font-weight:900;margin-right:9px}
+.option.correct{background:#0b6b43;border-color:var(--green);animation:pop .35s}
+.option.wrong{background:#78233b;border-color:var(--red);animation:shake .35s}
+.option.removed{opacity:.18;pointer-events:none;text-decoration:line-through}
+.option:disabled{cursor:default}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+button{font:inherit}
+.life{border:1px solid #3d58a7;background:#111f5e;color:#fff;border-radius:10px;padding:10px 13px;
+  cursor:pointer;font-weight:700}
+.life:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}
+.life:disabled{opacity:.4;cursor:not-allowed}
+.skip{margin-left:auto}.navbtn{border:1px solid #3d58a7;background:#111f5e;color:#fff;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:700}.navbtn:hover:not(:disabled){border-color:var(--gold);color:var(--gold)}.navbtn:disabled{opacity:.4;cursor:not-allowed}
+.side{background:#090f38;border:1px solid #2b3d87;border-radius:18px;padding:14px}
+.side h3{margin:0 0 10px;color:var(--gold);font-size:15px;text-align:center}
+.ladder{display:flex;flex-direction:column-reverse;gap:4px}
+.step{display:flex;justify-content:space-between;padding:7px 9px;border-radius:7px;font-size:13px;color:#b9c4e6}
+.step.current{background:#b78313;color:#fff;font-weight:900}
+.step.safe{color:#fff}
+.feedback{display:none;margin-top:14px;padding:12px;border-radius:10px;font-weight:700;text-align:center}
+.feedback.show{display:block}
+.feedback.ok{background:#0b5b3c;color:#8ff0c2}.feedback.no{background:#681f37;color:#ffb1bd}
+.footer{padding:0 20px 20px;color:#8794c0;text-align:center;font-size:12px}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:18px;z-index:10}
+.modal.show{display:grid}
+.result{width:min(560px,100%);background:linear-gradient(145deg,#111e59,#070d32);
+  border:2px solid var(--gold);border-radius:22px;padding:28px;text-align:center;box-shadow:0 20px 80px #000}
+.result h2{color:var(--gold);font-size:30px;margin:0 0 8px}
+.big-money{font-size:42px;font-weight:900;color:#fff;margin:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:20px 0}
+.stat{background:#0b1540;border:1px solid #2c408c;border-radius:12px;padding:12px}
+.stat b{display:block;font-size:23px;color:var(--gold)}
+.primary{border:0;background:linear-gradient(90deg,var(--gold2),var(--gold));
+  color:#111;padding:13px 24px;border-radius:10px;font-weight:900;cursor:pointer}
+@keyframes pop{50%{transform:scale(1.025)}} @keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@media(max-width:760px){
+
+ .options{grid-template-columns:1fr}.question-card{min-height:200px;padding:18px}.header{padding:11px 14px}
+ .logo{width:48px;height:48px;font-size:18px}.money{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="game">
+<header class="header">
+  <div class="logo">KBC</div><div class="title">Computer Science & GK Challenge</div>
+  <div class="money" id="topMoney">₹0</div>
+</header>
+<div class="content">
+  <div class="progress-wrap">
+    <div class="progress-top"><span id="progressText">Question 1 of 20</span><span id="percent">5%</span></div>
+    <div class="progress"><i id="bar"></i></div>
+  </div>
+  <div class="layout">
+    <main class="main">
+      <section class="question-card">
+        <div class="qno" id="qno">QUESTION 1</div>
+        <div class="question" id="question"></div>
+      </section>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="controls">
+        <button class="life" id="fifty">50:50</button>
+        <button class="life" id="poll">👥 Audience Poll</button>
+        <button class="life skip" id="skip">⏭️ Skip Question</button>
+        <button class="navbtn" id="prev">⬅️ Previous</button>
+        <button class="navbtn" id="next">Next ➡️</button>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="footer">Answer carefully • Lifelines can be used once each • Skip questions do not reduce your score</div>
+</div>
+</div>
+
+<div class="modal" id="modal"><div class="result">
+  <h2>🏆 Quiz Complete!</h2><div>Final Winnings</div>
+  <div class="big-money" id="finalMoney">₹0</div>
+  <div class="stats">
+    <div class="stat"><b id="score">0/20</b>Correct</div>
+    <div class="stat"><b id="pct">0%</b>Accuracy</div>
+    <div class="stat"><b id="answered">0</b>Answered</div>
+  </div>
+  <p id="summary"></p><button class="primary" id="again">🔄 Play Again</button>
+</div></div>
+
+<script>
+const questions=[
+["Which data structure follows the FIFO principle?","Stack","Queue","Tree","Graph",1],
+["Which language is primarily used to style web pages?","HTML","Python","CSS","SQL",2],
+["What is the full form of CPU?","Central Processing Unit","Computer Processing Utility","Central Program Unit","Control Processing User",0],
+["Which protocol is commonly used to transfer web pages securely?","HTTP","FTP","HTTPS","SMTP",2],
+["What is the binary representation of decimal 10?","1001","1010","1100","1110",1],
+["Which SQL command is used to retrieve data from a table?","INSERT","UPDATE","SELECT","DELETE",2],
+["Which memory is volatile?","ROM","SSD","RAM","DVD",2],
+["In Python, which symbol starts a comment?","//","#","--","/*",1],
+["Which device forwards packets between different networks?","Switch","Router","Keyboard","Repeater",1],
+["What does AI stand for?","Automated Internet","Artificial Intelligence","Advanced Interface","Algorithmic Input",1],
+["Who is known as the Father of the Indian Constitution?","Mahatma Gandhi","B. R. Ambedkar","Rajendra Prasad","Sardar Patel",1],
+["What is the capital of India?","Mumbai","Kolkata","New Delhi","Chennai",2],
+["Which planet is known as the Red Planet?","Venus","Mars","Jupiter","Mercury",1],
+["Which is the largest ocean on Earth?","Atlantic Ocean","Indian Ocean","Arctic Ocean","Pacific Ocean",3],
+["The SI unit of electric current is:","Volt","Watt","Ampere","Ohm",2],
+["Which Indian city is known as the Silicon Valley of India?","Pune","Hyderabad","Bengaluru","Jaipur",2],
+["How many Sustainable Development Goals are there?","15","17","20","21",1],
+["Who wrote the Indian national anthem?","Rabindranath Tagore","Bankim Chandra Chattopadhyay","Sarojini Naidu","Subhas Chandra Bose",0],
+["Which is the fastest land animal?","Lion","Cheetah","Horse","Tiger",1],
+["Which gas is most abundant in Earth's atmosphere?","Oxygen","Carbon dioxide","Nitrogen","Hydrogen",2]
+];
+
+const prizes=[1000,2000,3000,5000,10000,20000,40000,80000,160000,320000,640000,1250000,2500000,5000000,7500000,10000000,15000000,20000000,50000000,10000000];
+let idx=0,correct=0,answered=0,used50=false,usedPoll=false,locked=false,skipped=new Set();
+
+const $=id=>document.getElementById(id);
+function money(n){return "₹"+n.toLocaleString("en-IN")}
+function render(){
+ locked=false;
+ $("prev").disabled=idx===0;
+ $("next").textContent=idx===questions.length-1?"🏆 Submit Quiz":"Next ➡️";
+ const q=questions[idx];
+ $("qno").textContent=`QUESTION ${idx+1}`;
+ $("question").textContent=q[0];
+ $("progressText").textContent=`Question ${idx+1} of ${questions.length}`;
+ $("percent").textContent=Math.round((idx+1)/questions.length*100)+"%";
+ $("bar").style.width=((idx+1)/questions.length*100)+"%";
+ $("topMoney").textContent=idx?money(prizes[Math.max(0,idx-1)]):"₹0";
+ $("feedback").className="feedback"; $("feedback").textContent="";
+ $("options").innerHTML=q.slice(1,5).map((x,i)=>`<button class="option" data-i="${i}">
+ <span class="letter">${"ABCD"[i]}.</span>${x}</button>`).join("");
+ document.querySelectorAll(".option").forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+
+}
+function answer(choice){
+ if(locked)return; locked=true; answered++;
+ const q=questions[idx], buttons=[...document.querySelectorAll(".option")];
+ buttons[q[5]].classList.add("correct");
+ const fb=$("feedback");
+ if(choice===q[5]){correct++;fb.textContent="✓ Correct! Excellent answer.";fb.className="feedback show ok"}
+ else{buttons[choice].classList.add("wrong");fb.textContent=`✗ Wrong answer. Correct answer: ${"ABCD"[q[5]]}. ${q[q[5]+1]}`;fb.className="feedback show no"}
+ buttons.forEach(b=>b.disabled=true);
+ setTimeout(()=>{locked=false;},1100);
+}
+function next(){
+ if(idx===questions.length-1){finish();return}
+ idx++;render();
+}
+function previous(){
+ if(idx>0){idx--;render();}
+}
+
+function use5050(){
+ if(used50||locked)return; used50=true; $("fifty").disabled=true;
+ const q=questions[idx],wrong=[0,1,2,3].filter(i=>i!==q[5]).sort(()=>Math.random()-.5).slice(0,2);
+ wrong.forEach(i=>document.querySelector(`[data-i="${i}"]`).classList.add("removed"));
+}
+function poll(){
+ if(usedPoll||locked)return; usedPoll=true; $("poll").disabled=true;
+ const q=questions[idx],dist=[0,0,0,0];dist[q[5]]=62;
+ let rem=38;[0,1,2,3].filter(i=>i!==q[5]).forEach((i,n)=>{let v=n===2?rem:Math.floor(Math.random()*Math.max(1,rem));dist[i]=v;rem-=v});
+ alert("Audience Poll\\n\\nA: "+dist[0]+"%   B: "+dist[1]+"%\\nC: "+dist[2]+"%   D: "+dist[3]+"%");
+}
+function skip(){
+ if(locked)return;
+ skipped.add(idx); $("feedback").textContent="⏭️ Question skipped.";
+ $("feedback").className="feedback show";
+ setTimeout(next,500);
+}
+function finish(){
+ $("modal").classList.add("show");
+ const pct=Math.round(correct/questions.length*100);
+ $("finalMoney").textContent=money(correct===0?0:prizes[Math.max(0,correct-1)]);
+ $("score").textContent=`${correct}/${questions.length}`;
+ $("pct").textContent=pct+"%"; $("answered").textContent=answered;
+ $("summary").textContent=`You answered ${correct} correctly and skipped ${skipped.size} question${skipped.size===1?"":"s"}.`;
+}
+function restart(){
+ idx=0;correct=0;answered=0;used50=false;usedPoll=false;locked=false;skipped.clear();
+ $("fifty").disabled=false;$("poll").disabled=false;$("modal").classList.remove("show");render();
+}
+$("fifty").onclick=use5050;$("poll").onclick=poll;$("skip").onclick=skip;$("prev").onclick=previous;$("next").onclick=next;$("again").onclick=restart;
+render();
+</script>
+</body>
+</html>
